@@ -136,3 +136,19 @@ crashlytics-build.properties
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# ByteDance / Douyin MiniGame generated files
+/[Bb]yte[Gg]ame/
+/[Mm]ini[Gg]ame/
+/[Bb]uild_[Ww]eb[Gg][Ll]/
+/[Aa]ssets/[Pp]lugins/[Bb]yte[Gg]ame/
+/[Aa]ssets/[Pp]lugins/[Bb]yte[Gg]ame.meta
+
+# Luban temporary cache & Office lock files
+/[Cc]onfigs/**/~$*
+.luban/
+
+# OS & IDE generated files
+.DS_Store
+Thumbs.db
+/.idea/
