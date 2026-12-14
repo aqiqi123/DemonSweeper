@@ -17,46 +17,23 @@ public class AddressableAssetService : IAssetService
 
     public async UniTask<T> LoadAssetAsync<T>(string address) where T : UnityEngine.Object
     {
-        if (string.IsNullOrEmpty(address))
-            return null;
-
         if (_singleHandles.TryGetValue(address, out var existingHandle))
         {
-            if (existingHandle.IsValid())
-            {
-                await existingHandle.ToUniTask();
-                return existingHandle.Result as T;
-            }
-            _singleHandles.Remove(address);
+            await existingHandle.ToUniTask();
+            return (T)existingHandle.Result;
         }
 
         var handle = Addressables.LoadAssetAsync<T>(address);
         _singleHandles[address] = handle;
 
         await handle.ToUniTask();
-
-        if (handle.Status == AsyncOperationStatus.Succeeded)
-        {
-            return handle.Result;
-        }
-
-        Debug.LogError($"[AssetService] 加载资源失败: {address}");
-        _singleHandles.Remove(address);
-        return null;
+        return (T)handle.Result;
     }
 
     public async UniTask<Sprite> LoadSpriteFromAtlasAsync(string atlasAddress, string spriteName)
     {
         var atlas = await LoadAssetAsync<SpriteAtlas>(atlasAddress);
-        if (atlas == null)
-            return null;
-
-        var sprite = atlas.GetSprite(spriteName);
-        if (sprite == null)
-        {
-            Debug.LogWarning($"[AssetService] 图集 {atlasAddress} 中找不到子图: {spriteName}");
-        }
-        return sprite;
+        return atlas.GetSprite(spriteName);
     }
 
     public async UniTask<IList<T>> LoadAssetsByLabelAsync<T>(string label) where T : UnityEngine.Object
@@ -65,29 +42,20 @@ public class AddressableAssetService : IAssetService
         _batchHandles.Add(handle);
 
         await handle.ToUniTask();
-
-        if (handle.Status == AsyncOperationStatus.Succeeded)
-        {
-            return handle.Result;
-        }
-
-        Debug.LogError($"[AssetService] 按标签批量加载失败: {label}");
-        return new List<T>();
+        return handle.Result;
     }
 
     public void Dispose()
     {
         foreach (var handle in _singleHandles.Values)
         {
-            if (handle.IsValid())
-                Addressables.Release(handle);
+            Addressables.Release(handle);
         }
         _singleHandles.Clear();
 
         foreach (var handle in _batchHandles)
         {
-            if (handle.IsValid())
-                Addressables.Release(handle);
+            Addressables.Release(handle);
         }
         _batchHandles.Clear();
     }
